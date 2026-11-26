@@ -651,17 +651,18 @@ class ApiPaymentsStack(Stack):
 
     def _seed_users(self, users_table: dynamodb.Table) -> None:
         """Create sample users once without overwriting later profile changes."""
+        email = "wilsoncalisto2012@gmail.com"
         users = [
-            ("user-001", "Ana Silva", "ana.silva@example.com"),
-            ("user-002", "Bruno Costa", "bruno.costa@example.com"),
-            ("user-003", "Carla Souza", "carla.souza@example.com"),
-            ("user-004", "Diego Lima", "diego.lima@example.com"),
-            ("user-005", "Elisa Rocha", "elisa.rocha@example.com"),
-            ("user-006", "Felipe Alves", "felipe.alves@example.com"),
-            ("user-007", "Gabriela Nunes", "gabriela.nunes@example.com"),
-            ("user-008", "Henrique Melo", "henrique.melo@example.com"),
-            ("user-009", "Isabela Ramos", "isabela.ramos@example.com"),
-            ("user-010", "João Freitas", "joao.freitas@example.com"),
+            ("user-001", "Ana Silva", email),
+            ("user-002", "Bruno Costa", email),
+            ("user-003", "Carla Souza", email),
+            ("user-004", "Diego Lima", email),
+            ("user-005", "Elisa Rocha", email),
+            ("user-006", "Felipe Alves", email),
+            ("user-007", "Gabriela Nunes", email),
+            ("user-008", "Henrique Melo", email),
+            ("user-009", "Isabela Ramos", email),
+            ("user-010", "João Freitas", email),
         ]
 
         for user_id, name, email in users:

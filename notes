@@ -2,11 +2,15 @@
 
 
 
-melhorara essas policies de security group
+melhorar essas policies de security group
 
+use the Transactional Outbox pattern.
+or saga pattern.
 
+Invoice Service	Inicia emissão da nota fiscal
+Ledger Service	Registra os lançamentos financeiro
 
-
+add invoice service insted reconsiliation lambda
 
 source .venv/bin/activate
 

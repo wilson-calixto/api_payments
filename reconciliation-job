@@ -1,0 +1,137 @@
+fazer com 
+
+Reconciliação pesada e processamento de arquivos
+- Milhões de registros.
+- Arquivos CNAB e extratos grandes.
+- Processamento que demora horas.
+- Necessidade de recursos computacionais maiores.
+
+  
+
+
+Scheduler + Batch + S3
+
+ 
+
+
+Ele pode buscar:
+- Pagamentos pendentes.
+- Pagamentos aprovados.
+- Pagamentos recusados.
+- Pagamentos estornados.
+- Transações ainda não conciliadas.
+- Transações de períodos anteriores que precisam de nova verificação.
+Importante: não precisa buscar todas as transações desde o início do sistema em toda execução. Utilize janelas de processamento e checkpoints.
+
+
+simular Coletar transações externas
+Depois, consulta a fonte financeira oficial.
+
+Pode ser:
+- API do gateway.
+- API bancária.
+- Extrato de movimentação.
+- Arquivo CNAB.
+- Arquivo CSV disponibilizado pela instituição.
+- Relatório de liquidação.
+
+simular o matching (correspondência)
+O Matching é o processo de encontrar qual transação externa corresponde a qual transação interna.
+
+A ordem de comparação que eu utilizaria:
+1. ID da transação no provedor.
+2. End-to-end ID, no caso de Pix, quando aplicável.
+3. ID de referência enviado na criação da cobrança.
+4. Valor e moeda.
+5. Data e janela temporal.
+6. Identificadores adicionais para desempate.
+Nunca considere apenas valor e data como prova suficiente de correspondência: duas transações podem ter exatamente o mesmo valor.
+
+
+1.4. Classificar o resultado da comparação
+Depois do Matching, cada transação recebe uma classificação.
+
+Eu utilizaria estas categorias:
+Classificação	Significado	Ação
+MATCHED	Encontrada nos dois sistemas	Marcar como conciliada
+INTERNAL_ONLY	Existe apenas internamente	Investigar
+EXTERNAL_ONLY	Existe apenas no gateway	Investigar/importar conforme regras
+AMOUNT_MISMATCH	Valores diferentes	Bloquear correção automática
+STATUS_MISMATCH	Status diferentes	Consultar fonte oficial
+DUPLICATE	Transação duplicada	Investigar duplicidade
+FEE_MISMATCH	Taxas diferentes	Conferir liquidação
+SETTLEMENT_MISMATCH	Liquidação divergente	Investigar recebíveis
+
+1.8. Controlar transações atrasadas
+Imagine um pagamento realizado hoje às 10h, mas o banco só disponibiliza o registro externo às 10h30.
+
+Se o seu processo rodar às 10h15, poderá identificar uma divergência falsa.
+
+Para evitar isso, utilize:
+- Janela de tolerância.
+- Período de maturação.
+- Reconsultas programadas.
+- Checkpoints.
+- Processamento retroativo de períodos.
+
+
+1.9. Gerar histórico e auditoria
+Cada execução precisa deixar rastros.
+
+Eu criaria uma tabela reconciliation_runs:
+Campo	Descrição
+id	Identificador da execução
+started_at	Início
+finished_at	Final
+status	RUNNING / COMPLETED / FAILED
+total_internal	Total interno
+total_external	Total externo
+matched	Conciliados
+divergences	Divergências
+errors	Erros de processamento
+checkpoint	Última posição processada
+
+
+E outra tabela reconciliation_items:
+Campo	Descrição
+id	Identificador
+run_id	Execução relacionada
+payment_id	Pagamento interno
+external_id	Identificador externo
+classification	Tipo de divergência
+internal_amount	Valor interno
+external_amount	Valor externo
+resolution_status	Situação da resolução
+resolved_at	Data da resolução
+
+
+
+1.10. Emitir eventos de resultado
+Ao finalizar o processamento, o Reconciliation publica eventos.
+
+Exemplos:
+ReconciliationStarted
+ReconciliationCompleted
+PaymentReconciled
+PaymentDivergenceDetected
+PaymentReprocessingRequested
+ReconciliationFailed
+
+
+Outros serviços podem consumir esses eventos.
+
+
+segundo job 
+
+1.6. Reprocessar eventos perdidos
+Outra responsabilidade importante é encontrar operações que foram confirmadas externamente, mas cujo processamento interno não foi concluído.
+
+Exemplos:
+- Webhook recebido, mas não processado.
+- Evento publicado, mas não consumido.
+- Evento consumido, mas o serviço falhou antes de concluir.
+- Pagamento confirmado, mas pedido não atualizado.
+- Pagamento aprovado, mas lançamento financeiro não registrado.
+O Reconciliation pode identificar essas inconsistências e solicitar o reprocessamento.
+
+Mas atenção: ele não deve republicar indiscriminadamente todos os eventos antigos. Deve verificar o estado atual e utilizar idempotência.
