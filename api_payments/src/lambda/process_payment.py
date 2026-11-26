@@ -16,4 +16,4 @@ def handler(event, context):
     if body.get("simulate_bank_error"):
         raise Exception("BankConnectionError: Failed to communicate with the payment gateway.")
 
-    return {"status": "PAID", "transaction_id": f"TX-{uuid.uuid4()}"}
+    return {"status": "PAID", "transaction_id": f"TX-{uuid.uuid4()}","event_id": f"EV-{uuid.uuid4()}"}

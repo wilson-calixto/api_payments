@@ -133,9 +133,9 @@ class ApiPaymentsStack(Stack):
                 schema=apigw.JsonSchemaVersion.DRAFT4,
                 title="Payment request",
                 type=apigw.JsonSchemaType.OBJECT,
-                required=["valor", "userId"],
+                required=["amount", "userId"],
                 properties={
-                    "valor": apigw.JsonSchema(type=apigw.JsonSchemaType.NUMBER),
+                    "amount": apigw.JsonSchema(type=apigw.JsonSchemaType.NUMBER),
                     "userId": apigw.JsonSchema(
                         type=apigw.JsonSchemaType.STRING,
                         min_length=1,
@@ -157,7 +157,7 @@ class ApiPaymentsStack(Stack):
             status_code="400",
             templates={
                 "application/json": (
-                    '{"message":"Payload inválido. Informe valor (número) e '
+                    '{"message":"Payload inválido. Informe amount (número) e '
                     'userId (texto não vazio)."}'
                 )
             },
@@ -180,7 +180,7 @@ class ApiPaymentsStack(Stack):
                 "eventType": "PAYMENT_REJECTED",
                 "userId": sfn.JsonPath.string_at("$.userId"),
                 "paymentId": sfn.JsonPath.string_at("$.resultado_validacao.payment_id"),
-                "amount": sfn.JsonPath.number_at("$.resultado_validacao.valor"),
+                "amount": sfn.JsonPath.number_at("$.resultado_validacao.amount"),
                 "reason": sfn.JsonPath.string_at("$.resultado_validacao.motivo"),
             }),
             subject="Payment Error, Step Functions State Machine finalized",
@@ -239,7 +239,7 @@ class ApiPaymentsStack(Stack):
                 "eventType": "PAYMENT_APPROVED",
                 "userId": sfn.JsonPath.string_at("$.userId"),
                 "paymentId": sfn.JsonPath.string_at("$.resultado_validacao.payment_id"),
-                "amount": sfn.JsonPath.number_at("$.resultado_validacao.valor"),
+                "amount": sfn.JsonPath.number_at("$.resultado_validacao.amount"),
                 "transactionId": sfn.JsonPath.string_at("$.resultado_pagamento.transaction_id"),
                 "eventId": sfn.JsonPath.string_at("$.resultado_persistencia.event_id"),
             }),
@@ -476,7 +476,7 @@ class ApiPaymentsStack(Stack):
             "Normalize Pipe Input",
             comment="EventBridge Pipes invokes Step Functions with a one-item batch.",
             parameters={
-                "valor.$": "$[0].valor",
+                "amount.$": "$[0].amount",
                 "userId.$": "$[0].userId",
             },
         )
@@ -544,7 +544,7 @@ class ApiPaymentsStack(Stack):
                 # SQS bodies are implicitly decoded by EventBridge Pipes. Passing
                 # <$.body> alone removes the JSON quotes and makes Step Functions
                 # reject the execution input. Build the target object explicitly.
-                input_template='{"valor": <$.body.valor>, "userId": <$.body.userId>}',
+                input_template='{"amount": <$.body.amount>, "userId": <$.body.userId>}',
                 step_function_state_machine_parameters=pipes.CfnPipe.PipeTargetStateMachineParametersProperty(
                     invocation_type="REQUEST_RESPONSE",
                 ),
@@ -607,7 +607,7 @@ class ApiPaymentsStack(Stack):
         CfnOutput(
             self,
             "PaymentsPayloadHint",
-            value='POST JSON {"valor": 100, "userId": "user-001"}',
+            value='POST JSON {"amount": 100, "userId": "user-001"}',
         )
 
     def _add_sqs_post_method(

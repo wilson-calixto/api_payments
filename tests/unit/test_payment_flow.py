@@ -8,7 +8,7 @@ from validate_order import handler as validate_order  # noqa: E402
 
 
 def test_approved_payment_reaches_processing_lambda():
-    input_payload = {"valor": 100, "userId": "user-001"}
+    input_payload = {"amount": 100, "userId": "user-001"}
 
     validation = validate_order(input_payload, None)
     assert validation["status"] == "APPROVED"
@@ -21,7 +21,7 @@ def test_approved_payment_reaches_processing_lambda():
 
 
 def test_rejected_payment_does_not_require_processing_lambda():
-    validation = validate_order({"valor": 0, "userId": "user-001"}, None)
+    validation = validate_order({"amount": 0, "userId": "user-001"}, None)
 
     assert validation["status"] == "REJECTED"
     assert validation["motivo"] == "Invalid order value"

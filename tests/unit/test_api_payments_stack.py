@@ -30,7 +30,7 @@ def test_payment_pipeline_resources():
             }
         },
         "TargetParameters": {
-            "InputTemplate": '{"valor": <$.body.valor>, "userId": <$.body.userId>}',
+            "InputTemplate": '{"amount": <$.body.amount>, "userId": <$.body.userId>}',
             "StepFunctionStateMachineParameters": {
                 "InvocationType": "REQUEST_RESPONSE",
             },
@@ -42,7 +42,7 @@ def test_payment_pipeline_resources():
     })
     state_machine_template = json.dumps(template.to_json())
     assert "Normalize Pipe Input" in state_machine_template
-    assert "$[0].valor" in state_machine_template
+    assert "$[0].amount" in state_machine_template
     assert "$[0].userId" in state_machine_template
 
     template.has_resource_properties("AWS::ApiGateway::Resource", {

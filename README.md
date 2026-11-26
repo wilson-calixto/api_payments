@@ -59,13 +59,13 @@ Enjoy!
 
 ## Notificações de pagamento por e-mail
 
-O fluxo de pagamento recebe `valor` e `userId`, publica o resultado em um dos
+O fluxo de pagamento recebe `amount` e `userId`, publica o resultado em um dos
 tópicos SNS existentes e uma Lambda de notificação busca o usuário no DynamoDB
 antes de enviar o e-mail pelo Amazon SES.
 
 ```json
 {
-  "valor": 100,
+  "amount": 100,
   "userId": "user-001"
 }
 ```

@@ -15,7 +15,7 @@
   <path d="M235 157 H300 M480 157 H545 M735 157 H800" class="arrow"/>
 
   <rect x="30" y="255" width="700" height="270" class="group"/><text x="55" y="285" class="grouptext">Processamento e consistência</text>
-  <rect x="65" y="325" width="190" height="65" fill="#fff4d6" class="box"/><text x="160" y="353" text-anchor="middle" class="title">Validate Order</text><text x="160" y="374" text-anchor="middle" class="small">valida valor e userId</text>
+  <rect x="65" y="325" width="190" height="65" fill="#fff4d6" class="box"/><text x="160" y="353" text-anchor="middle" class="title">Validate Order</text><text x="160" y="374" text-anchor="middle" class="small">valida amount e userId</text>
   <rect x="300" y="325" width="190" height="65" fill="#fff4d6" class="box"/><text x="395" y="353" text-anchor="middle" class="title">Process Payment</text><text x="395" y="374" text-anchor="middle" class="small">gateway → transaction_id</text>
   <rect x="535" y="325" width="160" height="65" fill="#d9f2e6" class="box"/><text x="615" y="353" text-anchor="middle" class="title">Record Payment</text><text x="615" y="374" text-anchor="middle" class="small">transact write</text>
   <path d="M910 190 V250 H160 V325 M255 357 H300 M490 357 H535" class="arrow"/>

@@ -8,7 +8,7 @@
     {"id": "payments_dlq", "type": "AWS::SQS::Queue", "responsibility": "Stores requests that repeatedly fail"},
     {"id": "pipes", "type": "AWS::Pipes::Pipe", "responsibility": "Consumes one SQS message and starts Step Functions synchronously"},
     {"id": "state_machine", "type": "AWS::StepFunctions::StateMachine", "responsibility": "Coordinates validation, payment, persistence and publication"},
-    {"id": "validate_order", "type": "AWS::Lambda::Function", "responsibility": "Validates valor and userId"},
+    {"id": "validate_order", "type": "AWS::Lambda::Function", "responsibility": "Validates amount and userId"},
     {"id": "process_payment", "type": "AWS::Lambda::Function", "responsibility": "Calls the payment provider and returns transaction_id"},
     {"id": "record_payment", "type": "AWS::Lambda::Function", "responsibility": "Atomically updates status and records PAYMENT_APPROVED"},
     {"id": "transactions_table", "type": "AWS::DynamoDB::Table", "key": "paymentId", "responsibility": "Current payment status and reconciliation status"},

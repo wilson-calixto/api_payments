@@ -12,7 +12,7 @@ def handler(event, context):
     logger.info("Receiving event: %s", json.dumps(event))
 
     body = parse_payload(event)
-    required_fields = ("valor", "userId")
+    required_fields = ("amount", "userId")
 
     if not body:
         raise ValueError("Invalid payload: a JSON object is required.")
@@ -26,24 +26,24 @@ def handler(event, context):
             "Invalid payload: missing required field(s): " + ", ".join(missing_fields)
         )
 
-    valor = body.get("valor", 0)
+    amount = body.get("amount", 0)
     try:
-        valor = float(valor)
+        amount = float(amount)
     except (TypeError, ValueError) as exc:
-        raise ValueError("Invalid payload: The field 'valor' must be numeric.") from exc
+        raise ValueError("Invalid payload: The field 'amount' must be numeric.") from exc
 
-    logger.info("Validating order value: %s", valor)
+    logger.info("Validating order value: %s", amount)
 
-    if valor <= 0:
+    if amount <= 0:
         return {
             "status": "REJECTED",
-            "valor": valor,
+            "amount": amount,
             "payment_id": str(uuid.uuid4()),
             "motivo": "Invalid order value",
         }
 
     return {
         "status": "APPROVED",
-        "valor": valor,
+        "amount": amount,
         "payment_id": str(uuid.uuid4()),
     }

@@ -33,7 +33,7 @@ def handler(event, context):
     now = datetime.now(timezone.utc).isoformat()
     event_type = "PAYMENT_REJECTED" if rejected else "PAYMENT_FAILED"
     event_id = f"{event_type}#{payment_id}"
-    amount = Decimal(str(validation.get("valor", 0)))
+    amount = Decimal(str(validation.get("amount", 0)))
     item = {
         "paymentId": payment_id,
         "status": "REJECTED" if rejected else "FAILED",
