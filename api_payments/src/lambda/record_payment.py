@@ -8,7 +8,11 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 import boto3
+import logging
 from botocore.exceptions import ClientError
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
 
 from payload import parse_payload
 
@@ -61,8 +65,24 @@ def handler(event, context):
                 },
             ]
         )
-    except ClientError as exc:
-        if exc.response["Error"]["Code"] != "TransactionCanceledException":
+    except ClientError as e:
+
+        error_code = e.response['Error']['Code']
+        error_message = e.response['Error']['Message']
+        
+        if error_code == 'TransactionCanceledException':
+            # O DynamoDB retorna os motivos específicos do cancelamento aqui:
+            cancellation_reasons = e.response.get('CancellationReasons', [])
+            
+            # Log detalhado usando logger.error (aparece no CloudWatch)
+            logger.error(
+                f"Transaction canceled! Code: {error_code} | Message: {error_message}"
+            )
+            logger.error(f"Cancellation reasons: {cancellation_reasons}")
+        else:
+            logger.error(f"DynamoDB error: {error_code} - {error_message}")
+        
+        if e.response["Error"]["Code"] != "TransactionCanceledException":
             raise
         # A retry after a successful transaction is safe and should proceed to
         # SNS publication rather than fail the whole payment execution.

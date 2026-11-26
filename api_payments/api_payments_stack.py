@@ -120,7 +120,7 @@ class ApiPaymentsStack(Stack):
         queue.grant_send_messages(rest_api_role)
 
         base_api = apigw.RestApi(self, "ApiGW", rest_api_name="TestAPI")
-        base_api.root.add_method("ANY")
+        
         self._add_sqs_post_method(base_api.root.add_resource("example"), rest_api_role, queue)
         payments_resource = base_api.root.add_resource("payments")
         payment_request_model = apigw.Model(
@@ -197,12 +197,15 @@ class ApiPaymentsStack(Stack):
                 "reason": sfn.JsonPath.string_at("$.resultado_falha.error_description"),
                 "errorCode": sfn.JsonPath.string_at("$.resultado_falha.error_code"),
                 "failureCategory": sfn.JsonPath.string_at("$.resultado_falha.failure_category"),
-                "retryable": sfn.JsonPath.boolean_at("$.resultado_falha.retryable"),
+                "retryable": sfn.JsonPath.string_at("$.resultado_falha.retryable"),
                 "sourceSystem": sfn.JsonPath.string_at("$.resultado_falha.source_system"),
             }),
             subject="Payment failed, Step Functions State Machine finalized",
         )
 
+
+
+ 
 
         sns_topic_payment_success = sns.Topic(self, "PaymentSuccessNotifications")
         sns_delivery_log_role = iam.Role(

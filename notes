@@ -16,6 +16,7 @@ cdk synth
 
 cdk deploy
 
+cdk destroy
 
 skip lock
 
